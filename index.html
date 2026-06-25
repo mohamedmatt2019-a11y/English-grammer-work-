@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>The Grammar Expedition — 20 Levels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --parchment:#FAF5E9;
+  --mist:#EEE9DA;
+  --ink:#1C1A14;
+  --ink-light:#3D3A2F;
+  --muted:#7A7460;
+  --border:#D4CCB4;
+  --ember:#E05C2A;
+  --ember-soft:rgba(224,92,42,.12);
+  --ember-bd:rgba(224,92,42,.3);
+  --teal:#1A6B5C;
+  --teal-soft:rgba(26,107,92,.1);
+  --teal-bd:rgba(26,107,92,.28);
+  --gold:#C9972A;
+  --gold-soft:rgba(201,151,42,.1);
+  --gold-bd:rgba(201,151,42,.28);
+  --rose:#B83B5E;
+  --rose-soft:rgba(184,59,94,.1);
+  --rose-bd:rgba(184,59,94,.28);
+  --correct:#1A6B5C;
+  --wrong:#B83B5E;
+  --r:12px;
+  --rs:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--parchment);
+  color:var(--ink);
+  font-family:'Source Serif 4',Georgia,serif;
+  min-height:100vh;
+}
+
+/* ══ HEADER ══ */
+.site-header{
+  background:var(--ink);
+  color:var(--parchment);
+  padding:52px 24px 44px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.site-header::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 20% 50%,rgba(201,151,42,.15) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 80% at 80% 50%,rgba(26,107,92,.12) 0%,transparent 70%);
+}
+.header-inner{position:relative;z-index:1;}
+.header-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+}
+.site-header h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,3.4rem);font-weight:800;
+  line-height:1.05;letter-spacing:-.02em;
+  color:var(--parchment);margin-bottom:6px;
+}
+.site-header h1 em{color:var(--gold);font-style:italic;}
+.site-header .subtitle{
+  font-size:.95rem;color:rgba(250,245,233,.6);
+  max-width:500px;margin:12px auto 28px;line-height:1.6;
+}
+
+/* tense pills */
+.tense-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.tp{
+  padding:4px 13px;border-radius:20px;font-size:.7rem;
+  font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+}
+.tp-sp {background:rgba(201,151,42,.22);color:#F5C842;border:1px solid rgba(201,151,42,.4);}
+.tp-spt{background:rgba(224,92,42,.2); color:#F58A42;border:1px solid rgba(224,92,42,.4);}
+.tp-sf {background:rgba(26,107,92,.22); color:#42D4A8;border:1px solid rgba(26,107,92,.4);}
+.tp-pc {background:rgba(184,59,94,.2);  color:#F47BA8;border:1px solid rgba(184,59,94,.4);}
+.tp-ph {background:rgba(99,102,241,.2); color:#A5B4FC;border:1px solid rgba(99,102,241,.4);}
+
+/* ══ MAP PROGRESS STRIP ══ */
+.map-strip{
+  background:var(--ink-light);
+  border-bottom:2px solid var(--border);
+  padding:16px 20px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  position:sticky;top:0;z-index:300;
+}
+.map-inner{display:flex;align-items:center;gap:0;min-width:max-content;margin:0 auto;justify-content:center;}
+.map-node{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:500;
+  background:rgba(255,255,255,.08);
+  border:2px solid rgba(255,255,255,.18);
+  color:rgba(255,255,255,.4);
+  flex-shrink:0;
+  transition:all .3s;cursor:pointer;
+}
+.map-node.done{background:var(--teal);border-color:var(--teal);color:#fff;}
+.map-node.partial{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.map-node.active{border-color:var(--ember);color:var(--ember);}
+.map-path{width:18px;height:2px;background:rgba(255,255,255,.12);flex-shrink:0;}
+.map-path.done{background:var(--teal);}
+.map-score{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  color:rgba(250,245,233,.5);
+  padding:0 16px 0 20px;white-space:nowrap;
+}
+
+/* ══ MAIN ══ */
+main{max-width:900px;margin:0 auto;padding:36px 20px 100px;}
+
+/* chapter divider */
+.chapter-intro{
+  text-align:center;
+  padding:28px 16px 8px;
+  margin-bottom:4px;
+}
+.chapter-num{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;
+}
+.chapter-title{
+  font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;
+  color:var(--ink);line-height:1.2;margin-bottom:6px;
+}
+.chapter-story{
+  font-size:.875rem;color:var(--ink-light);line-height:1.7;
+  max-width:580px;margin:0 auto 4px;font-style:italic;
+}
+
+/* ══ LEVEL CARD ══ */
+.level-card{
+  background:var(--mist);
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  margin-bottom:20px;
+  overflow:hidden;
+  transition:box-shadow .2s,border-color .2s;
+  box-shadow:0 1px 4px rgba(28,26,20,.06);
+}
+.level-card:hover{box-shadow:0 4px 20px rgba(28,26,20,.1);}
+.level-header{
+  display:flex;align-items:center;gap:13px;
+  padding:16px 20px;cursor:pointer;user-select:none;
+  background:var(--mist);
+  border-bottom:1.5px solid transparent;
+  transition:background .15s;
+}
+.level-card.open .level-header{background:var(--parchment);border-bottom-color:var(--border);}
+.level-header:hover{background:var(--parchment);}
+
+.lv-num{
+  min-width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-weight:800;font-size:.95rem;
+  flex-shrink:0;
+}
+.lv-info{flex:1;}
+.lv-title{font-family:'Playfair Display',serif;font-size:.98rem;font-weight:700;line-height:1.3;}
+.lv-sub{font-size:.77rem;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;letter-spacing:.03em;}
+.lv-status{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;white-space:nowrap;min-width:72px;text-align:right;}
+.lv-chevron{color:var(--muted);font-size:.9rem;transition:transform .22s;flex-shrink:0;}
+.level-card.open .lv-chevron{transform:rotate(180deg);}
+
+.level-body{display:none;padding:24px 22px;}
+.level-card.open .level-body{display:block;}
+.level-divider{border:none;border-top:1.5px solid var(--border);margin:26px 0;}
+
+/* ══ EXERCISE BLOCK ══ */
+.ex-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.ex-tag{
+  padding:3px 11px;border-radius:20px;font-size:.66rem;
+  font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+}
+.tag-sp {background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-bd);}
+.tag-spt{background:var(--ember-soft);color:var(--ember);border:1px solid var(--ember-bd);}
+.tag-sf {background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-bd);}
+.tag-pc {background:var(--rose-soft);color:var(--rose);border:1px solid var(--rose-bd);}
+.tag-ph {background:rgba(99,102,241,.09);color:#6366f1;border:1px solid rgba(99,102,241,.28);}
+.ex-type-tag{
+  font-size:.64rem;color:var(--muted);background:rgba(28,26,20,.06);
+  border:1px solid var(--border);border-radius:20px;padding:3px 10px;
+  font-family:'JetBrains Mono',monospace;
+}
+.ex-title{
+  font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;
+  margin-bottom:7px;color:var(--ink);
+}
+.instruction{
+  font-size:.83rem;color:var(--muted);
+  background:rgba(28,26,20,.04);
+  border-left:3px solid var(--border);
+  padding:8px 13px;border-radius:0 var(--rs) var(--rs) 0;
+  margin-bottom:16px;font-style:italic;line-height:1.55;
+}
+
+/* ══ Q ITEMS ══ */
+.q-list{display:flex;flex-direction:column;gap:10px;}
+.q-item{
+  background:var(--parchment);
+  border:1.5px solid var(--border);
+  border-radius:var(--rs);
+  padding:12px 15px;
+  transition:border-color .18s,background .18s;
+}
+.q-item.q-correct{border-color:var(--correct);background:rgba(26,107,92,.05);}
+.q-item.q-wrong  {border-color:var(--wrong);  background:rgba(184,59,94,.05);}
+
+.q-row{display:flex;align-items:flex-start;gap:10px;}
+.q-num{
+  min-width:22px;height:22px;border-radius:5px;
+  background:rgba(28,26,20,.07);
+  font-size:.68rem;font-weight:500;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;
+}
+.q-body{flex:1;}
+.q-sentence{font-size:.9rem;line-height:1.75;color:var(--ink);}
+.q-sentence u{text-decoration-style:dotted;text-decoration-color:var(--ember);color:var(--ember);}
+
+/* blank inputs */
+.blank{
+  background:var(--mist);border:1.5px solid var(--border);
+  border-radius:5px;color:var(--ink);
+  font-family:'JetBrains Mono',monospace;font-size:.82rem;
+  padding:2px 8px;min-width:110px;
+  outline:none;transition:border-color .15s,background .15s;
+  vertical-align:middle;
+}
+.blank:focus{border-color:var(--teal);background:#e8f5f1;}
+.blank.b-ok {border-color:var(--correct);color:var(--correct);background:rgba(26,107,92,.07);}
+.blank.b-err{border-color:var(--wrong);  color:var(--wrong);  background:rgba(184,59,94,.07);}
+
+/* MCQ */
+.opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;}
+.opt{
+  background:var(--mist);border:1.5px solid var(--border);
+  border-radius:var(--rs);color:var(--ink-light);
+  cursor:pointer;font-family:'Source Serif 4',serif;
+  font-size:.84rem;font-weight:400;padding:5px 15px;
+  transition:all .13s;
+}
+.opt:hover:not([disabled]){border-color:var(--teal);color:var(--teal);background:rgba(26,107,92,.07);}
+.opt.sel     {border-color:var(--teal);color:var(--teal);background:rgba(26,107,92,.07);font-weight:600;}
+.opt.o-ok    {border-color:var(--correct);color:var(--correct);background:rgba(26,107,92,.08);font-weight:600;}
+.opt.o-err   {border-color:var(--wrong);  color:var(--wrong);  background:rgba(184,59,94,.07);}
+.opt[disabled]{cursor:default;}
+
+/* rewrite */
+.rw{
+  width:100%;background:var(--mist);
+  border:1.5px solid var(--border);
+  border-radius:var(--rs);color:var(--ink);
+  font-family:'JetBrains Mono',monospace;font-size:.83rem;
+  min-height:48px;padding:8px 12px;resize:vertical;
+  outline:none;margin-top:8px;transition:border-color .15s;
+}
+.rw:focus{border-color:var(--teal);}
+.rw.r-ok {border-color:var(--correct);}
+.rw.r-err{border-color:var(--wrong);}
+
+/* word-order */
+.wo-bank{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;}
+.wo-target{
+  min-height:42px;border:1.5px dashed var(--border);
+  border-radius:var(--rs);padding:6px 10px;
+  display:flex;flex-wrap:wrap;gap:6px;
+  background:rgba(28,26,20,.03);
+  transition:border-color .15s;
+}
+.wo-target.wt-ok {border-color:var(--correct);background:rgba(26,107,92,.05);}
+.wo-target.wt-err{border-color:var(--wrong);  background:rgba(184,59,94,.05);}
+.chip{
+  background:var(--mist);border:1.5px solid var(--border);
+  border-radius:6px;padding:4px 12px;
+  font-size:.82rem;font-weight:500;
+  cursor:pointer;user-select:none;
+  transition:all .12s;
+}
+.chip:hover:not(.disabled){border-color:var(--teal);color:var(--teal);}
+.chip.placed{background:rgba(26,107,92,.1);border-color:var(--teal);color:var(--teal);}
+.chip.c-ok  {background:rgba(26,107,92,.12);border-color:var(--correct);color:var(--correct);}
+.chip.c-err {background:rgba(184,59,94,.1); border-color:var(--wrong);  color:var(--wrong);}
+.chip.disabled{opacity:.45;cursor:default;pointer-events:none;}
+
+/* true/false */
+.tf-row{display:flex;gap:9px;margin-top:9px;}
+.tf-btn{
+  flex:1;padding:7px;border-radius:var(--rs);
+  border:1.5px solid var(--border);background:var(--mist);
+  font-size:.84rem;font-weight:600;cursor:pointer;
+  font-family:'Source Serif 4',serif;
+  transition:all .13s;
+}
+.tf-btn:hover:not([disabled]){border-color:var(--teal);color:var(--teal);}
+.tf-btn.sel  {border-color:var(--teal);background:rgba(26,107,92,.1);color:var(--teal);}
+.tf-btn.t-ok {border-color:var(--correct);background:rgba(26,107,92,.1);color:var(--correct);}
+.tf-btn.t-err{border-color:var(--wrong);  background:rgba(184,59,94,.08);color:var(--wrong);}
+.tf-btn[disabled]{cursor:default;}
+
+/* dialogue fill */
+.dialogue{
+  background:rgba(28,26,20,.03);border:1.5px solid var(--border);
+  border-radius:var(--rs);padding:14px 16px;margin-top:6px;
+}
+.d-line{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+.d-line:last-child{margin-bottom:0;}
+.d-speaker{
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;
+  color:var(--muted);min-width:54px;padding-top:3px;flex-shrink:0;font-weight:500;
+}
+.d-text{font-size:.9rem;line-height:1.65;}
+
+/* feedback */
+.fb{font-size:.75rem;font-family:'JetBrains Mono',monospace;margin-top:6px;display:none;}
+.fb.show{display:block;}
+.fb.ok {color:var(--correct);}
+.fb.err{color:var(--wrong);}
+
+/* footer bar */
+.ex-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.btn-check{
+  background:var(--ink);color:var(--parchment);
+  border:none;border-radius:var(--rs);
+  font-family:'Source Serif 4',serif;font-size:.88rem;font-weight:600;
+  padding:9px 26px;cursor:pointer;
+  transition:background .15s,transform .1s;
+  box-shadow:0 2px 8px rgba(28,26,20,.25);
+}
+.btn-check:hover{background:var(--ink-light);transform:translateY(-1px);}
+.btn-check:active{transform:translateY(0);}
+.btn-check:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none;}
+.btn-reset{
+  background:transparent;border:1.5px solid var(--border);
+  border-radius:var(--rs);color:var(--muted);cursor:pointer;
+  font-family:'Source Serif 4',serif;font-size:.88rem;font-weight:500;
+  padding:8px 18px;transition:all .13s;
+}
+.btn-reset:hover{border-color:var(--ink);color:var(--ink);}
+.ex-res{
+  font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:500;
+  display:none;padding:5px 14px;border-radius:20px;
+}
+.ex-res.show{display:inline-block;}
+.ex-res.r-p{background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-bd);}
+.ex-res.r-g{background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-bd);}
+.ex-res.r-b{background:var(--rose-soft);color:var(--rose);border:1px solid var(--rose-bd);}
+
+/* level badge colour pairs */
+.n1 {background:rgba(201,151,42,.18);color:#8a6200;}
+.n2 {background:rgba(224,92,42,.15); color:#943d12;}
+.n3 {background:rgba(26,107,92,.14); color:var(--teal);}
+.n4 {background:rgba(184,59,94,.14); color:var(--rose);}
+.n5 {background:rgba(99,102,241,.15);color:#4338ca;}
+.n6 {background:rgba(14,165,233,.13);color:#0369a1;}
+.n7 {background:rgba(201,151,42,.2); color:#7a4e00;}
+.n8 {background:rgba(224,92,42,.18); color:#7c2d12;}
+.n9 {background:rgba(26,107,92,.2);  color:#0d4037;}
+.n10{background:rgba(184,59,94,.2);  color:#7e1835;}
+.n11{background:rgba(99,102,241,.2); color:#3730a3;}
+.n12{background:rgba(14,165,233,.18);color:#075985;}
+.n13{background:rgba(201,151,42,.25);color:#5a3800;}
+.n14{background:rgba(224,92,42,.22); color:#6b1d00;}
+.n15{background:rgba(26,107,92,.25); color:#0a3328;}
+.n16{background:rgba(184,59,94,.25); color:#6b0f2a;}
+.n17{background:rgba(99,102,241,.25);color:#312e81;}
+.n18{background:rgba(14,165,233,.22);color:#0c4a6e;}
+.n19{background:rgba(201,151,42,.3); color:#451a03;}
+.n20{background:linear-gradient(135deg,rgba(201,151,42,.3),rgba(184,59,94,.25));color:var(--ink);}
+
+@media(max-width:600px){
+  main{padding:20px 12px 70px;}
+  .site-header{padding:34px 16px 30px;}
+  .level-body{padding:18px 14px;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-eyebrow">English Grammar · 20 Levels · Field Journal</div>
+    <h1>The Grammar <em>Expedition</em></h1>
+    <p class="subtitle">Follow Dr. Lena Hart across 20 chapters of adventure — and master every English tense along the way.</p>
+    <div class="tense-pills">
+      <span class="tp tp-sp">Simple Present</span>
+      <span class="tp tp-spt">Simple Past</span>
+      <span class="tp tp-sf">Simple Future</span>
+      <span class="tp tp-pc">Past Continuous</span>
+      <span class="tp tp-ph">Present Perfect</span>
+    </div>
+  </div>
+</header>
+
+<div class="map-strip">
+  <div class="map-inner" id="mapInner">
+    <!-- nodes injected by JS -->
+    <span class="map-score" id="mapScore">0 / 0 correct</span>
+  </div>
+</div>
+
+<main id="mainArea"></main>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   EXERCISE DATA — 20 levels × 3 exercises
+   Types: fill | mcq | rewrite | order | tf | dialogue
+   Tenses: sp | spt | sf | pc | ph
+══════════════════════════════════════════════════════════════════ */
+const LEVELS = [
+
+/* ─────────────────────────────────────────────
+   L1 — The Morning Routine (Simple Present)
+───────────────────────────────────────────── */
+{num:1,badge:"n1",
+ title:"The Morning Routine",
+ sub:"sp · simple present positive",
+ story:"Dr. Lena Hart packs her journal and compass. Every expedition begins the same way — with a routine. Before she can explore the unknown, she must master the present.",
+ exercises:[
+   {id:"1a",tense:"sp",type:"fill",
+    title:"Lena's Daily Habits",
+    instruction:"Complete each sentence with the correct Simple Present form of the verb in brackets. Remember: He/She/It → add -s or -es.",
+    questions:[
+      {s:["Lena ", " (wake) up at 5 AM every morning."],a:"wakes"},
+      {s:["She ", " (check) her compass before leaving the tent."],a:"checks"},
+      {s:["The river ", " (flow) south toward the ancient ruins."],a:"flows"},
+      {s:["Her assistant Marco ", " (carry) the heavier equipment."],a:"carries"},
+      {s:["They ", " (begin) every expedition with a map reading."],a:"begin"},
+      {s:["The jungle birds ", " (sing) loudly before sunrise."],a:"sing"},
+    ]},
+   {id:"1b",tense:"sp",type:"mcq",
+    title:"What Happens Every Day?",
+    instruction:"Choose the correct Simple Present form.",
+    questions:[
+      {s:"The compass always ___ north.",opts:["point","points","pointed","pointing"],a:"points",ai:1},
+      {s:"Marco and Lena ___ two litres of water each day.",opts:["drinks","drink","drank","drinking"],a:"drink",ai:1},
+      {s:"The expedition team ___ camp at sunset.",opts:["make","makes","made","making"],a:"makes",ai:1},
+      {s:"Rare orchids ___ only in this part of the jungle.",opts:["grows","grow","grew","growing"],a:"grow",ai:1},
+      {s:"Lena always ___ her findings in her journal.",opts:["record","records","recorded","recording"],a:"records",ai:1},
+      {s:"The ancient map ___ a hidden waterfall.",opts:["show","showed","shows","showing"],a:"shows",ai:1},
+    ]},
+   {id:"1c",tense:"sp",type:"order",
+    title:"Build Lena's Sentences",
+    instruction:"Click the words in the correct order to build a Simple Present sentence. Click a placed word to remove it.",
+    questions:[
+      {w:["Lena","every","her","journal","night","writes","."],a:"Lena writes her journal every night ."},
+      {w:["two","languages","Marco","speaks","fluently","."],a:"Marco speaks two languages fluently ."},
+      {w:["The","at","rises","always","east","sun","."],a:"The sun always rises at east ."},
+      {w:["ancient","The","treasures","map","to","leads","."],a:"The map leads to ancient treasures ."},
+      {w:["camp","They","the","river","near","always","set","."],a:"They always set camp near the river ."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L2 — The Village That Wasn't on the Map (Simple Present Negative & Questions)
+───────────────────────────────────────────── */
+{num:2,badge:"n2",
+ title:"The Village That Wasn't on the Map",
+ sub:"sp · negatives · questions",
+ story:"Lena stumbles upon a village not marked on any chart. The villagers don't speak her language — or do they? Asking the right questions is the first step to understanding.",
+ exercises:[
+   {id:"2a",tense:"sp",type:"fill",
+    instruction:"Complete each negative sentence using don't or doesn't + the base verb.",
+    title:"Things Lena Doesn't Know (Yet)",
+    questions:[
+      {s:["The villagers ", " (speak) English."],a:"don't speak"},
+      {s:["The elder ", " (trust) strangers easily."],a:"doesn't trust"},
+      {s:["Lena ", " (understand) the local dialect."],a:"doesn't understand"},
+      {s:["The children ", " (go) to school — there isn't one."],a:"don't go"},
+      {s:["Marco ", " (know) where the path leads."],a:"doesn't know"},
+      {s:["The village ", " (appear) on any official map."],a:"doesn't appear"},
+    ]},
+   {id:"2b",tense:"sp",type:"mcq",
+    title:"Asking the Right Questions",
+    instruction:"Select the correct question form in Simple Present. Each button is independently selectable — click once to select, click again to deselect.",
+    questions:[
+      {s:"___ the elder speak any foreign language?",opts:["Do","Does","Did","Is"],a:"Does",ai:1},
+      {s:"___ the children play near the ruins?",opts:["Does","Did","Do","Are"],a:"Do",ai:2},
+      {s:"Where ___ the village get its water?",opts:["do","did","does","is"],a:"does",ai:2},
+      {s:"___ Lena understand the map symbols?",opts:["Do","Did","Does","Has"],a:"Does",ai:2},
+      {s:"What time ___ the villagers wake up?",opts:["does","do","did","is"],a:"do",ai:1},
+      {s:"Why ___ Marco look so nervous?",opts:["do","does","did","is"],a:"does",ai:1},
+    ]},
+   {id:"2c",tense:"sp",type:"tf",
+    title:"True or False? — Simple Present Rules",
+    instruction:"Is the underlined verb form grammatically CORRECT (True) or INCORRECT (False)?",
+    questions:[
+      {s:"The elder <u>speaks</u> slowly but clearly.",a:"true", explain:"Correct: third person singular → speaks."},
+      {s:"Lena <u>don't trust</u> the new path.",a:"false",explain:"Wrong: Lena = she → 'doesn't trust'."},
+      {s:"The river <u>flows</u> into the hidden lake.",a:"true", explain:"Correct: 'flows' for third person singular."},
+      {s:"They <u>doesn't speak</u> the same language.",a:"false",explain:"Wrong: 'they' → 'don't speak'."},
+      {s:"Marco always <u>carries</u> a spare map.",a:"true", explain:"Correct: Marco = he → carries."},
+      {s:"The birds <u>sings</u> at dawn.",a:"false",explain:"Wrong: 'birds' is plural → 'sing'."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L3 — The Storm That Changed Everything (Simple Past Regular)
+───────────────────────────────────────────── */
+{num:3,badge:"n3",
+ title:"The Storm That Changed Everything",
+ sub:"spt · simple past regular verbs",
+ story:"The night of the great storm, everything changed. Trees collapsed, paths disappeared, and Lena's map was ruined. Now she must reconstruct what happened — in the past tense.",
+ exercises:[
+   {id:"3a",tense:"spt",type:"fill",
+    title:"What Happened Last Night?",
+    instruction:"Write the correct Simple Past form (regular verbs — add -ed, -d, or -ied).",
+    questions:[
+      {s:["The storm ", " (destroy) their camp in minutes."],a:"destroyed"},
+      {s:["Lena ", " (grab) her journal and compass before fleeing."],a:"grabbed"},
+      {s:["Marco ", " (carry) the injured villager to safety."],a:"carried"},
+      {s:["They ", " (manage) to find shelter in a cave."],a:"managed"},
+      {s:["The wind ", " (knock) over every tree at the camp edge."],a:"knocked"},
+      {s:["She ", " (plan) their escape route on a new sketch."],a:"planned"},
+    ]},
+   {id:"3b",tense:"spt",type:"mcq",
+    title:"After the Storm — Regular Past MCQ",
+    instruction:"Choose the correct Simple Past form.",
+    questions:[
+      {s:"Lena ___ for the lost equipment for two hours.",opts:["search","searched","searchs","searching"],a:"searched",ai:1},
+      {s:"The cave walls ___ ancient paintings.",opts:["reveal","revealed","reveals","revealing"],a:"revealed",ai:1},
+      {s:"Marco ___ the damage in his own notebook.",opts:["note","notes","noted","noting"],a:"noted",ai:2},
+      {s:"The rain ___ just before midnight.",opts:["stop","stops","stopped","stopping"],a:"stopped",ai:2},
+      {s:"Lena ___ her boots and stepped inside the cave.",opts:["removed","remove","removes","removing"],a:"removed",ai:0},
+      {s:"The expedition team ___ together despite the chaos.",opts:["stayed","stays","stay","staying"],a:"stayed",ai:0},
+    ]},
+   {id:"3c",tense:"spt",type:"order",
+    title:"Reconstruct the Night",
+    instruction:"Arrange the words to tell the story of what happened during the storm.",
+    questions:[
+      {w:["collapsed","tent","The","suddenly","their","."],a:"Their tent suddenly collapsed ."},
+      {w:["journal","Lena","her","saved","the","from","storm","."],a:"Lena saved her journal from the storm ."},
+      {w:["a","They","in","sheltered","dark","cave","."],a:"They sheltered in a dark cave ."},
+      {w:["stopped","hours","The","after","two","storm","."],a:"The storm stopped after two hours ."},
+      {w:["morning","They","at","the","ruins","discovered","ancient","."],a:"They discovered the ancient ruins at morning ."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L4 — The Lost Relic (Simple Past Irregular)
+───────────────────────────────────────────── */
+{num:4,badge:"n4",
+ title:"The Lost Relic",
+ sub:"spt · irregular past verbs",
+ story:"Deep inside the cave, Lena found a golden relic — or did she? Irregular verbs don't follow the rules, just like the cave's hidden traps.",
+ exercises:[
+   {id:"4a",tense:"spt",type:"fill",
+    title:"What Lena Found in the Cave",
+    instruction:"Write the correct irregular Simple Past form of each verb.",
+    questions:[
+      {s:["She ", " (find) a golden disc on the cave floor."],a:"found"},
+      {s:["Marco ", " (hold) the torch while she examined it."],a:"held"},
+      {s:["Lena ", " (write) three pages about the discovery."],a:"wrote"},
+      {s:["They ", " (leave) the cave just before dawn."],a:"left"},
+      {s:["She ", " (take) photographs from every angle."],a:"took"},
+      {s:["The relic ", " (feel) warm to the touch."],a:"felt"},
+    ]},
+   {id:"4b",tense:"spt",type:"mcq",
+    title:"Irregular Past — Choose Correctly",
+    instruction:"Select the correct irregular Simple Past form.",
+    questions:[
+      {s:"Marco ___ the map in half to fit in his pocket.",opts:["folded","fold","folds","folding"],a:"folded",ai:0},
+      {s:"Lena ___ a strange symbol carved into the wall.",opts:["see","saw","seen","seeing"],a:"saw",ai:1},
+      {s:"They ___ the cave entrance with a large stone.",opts:["shut","shutted","shuts","shutting"],a:"shut",ai:0},
+      {s:"The relic ___ a faint golden light.",opts:["gived","gives","gave","give"],a:"gave",ai:2},
+      {s:"Marco ___ the whole bottle of water in one go.",opts:["drank","drink","drunk","drinks"],a:"drank",ai:0},
+      {s:"Lena's instinct ___ her something was wrong.",opts:["told","tell","telled","telling"],a:"told",ai:0},
+    ]},
+   {id:"4c",tense:"spt",type:"rewrite",
+    title:"Fix the Explorer's Notes",
+    instruction:"Lena's camera got wet and her notes have verb errors. Rewrite each sentence correctly.",
+    questions:[
+      {s:"She gived the relic to Marco for safekeeping.",a:"She gave the relic to Marco for safekeeping."},
+      {s:"Marco hided the map under a loose stone.",a:"Marco hid the map under a loose stone."},
+      {s:"They buyed supplies from the village elder.",a:"They bought supplies from the village elder."},
+      {s:"The relic falled from the shelf during the storm.",a:"The relic fell from the shelf during the storm."},
+      {s:"Lena thinked the symbol meant 'water'.",a:"Lena thought the symbol meant 'water'."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L5 — The Radio Call (Simple Future: will)
+───────────────────────────────────────────── */
+{num:5,badge:"n5",
+ title:"The Radio Call",
+ sub:"sf · simple future with will",
+ story:"Lena finally gets signal. She radios back to base camp — but the static is terrible. She has to keep sentences short and clear. Will she get the message through?",
+ exercises:[
+   {id:"5a",tense:"sf",type:"fill",
+    title:"Lena's Radio Message",
+    instruction:"Complete each message using will + the base verb in brackets.",
+    questions:[
+      {s:["We ", " (reach) the second site by Thursday."],a:"will reach"},
+      {s:["I ", " (send) photographs when we have better signal."],a:"will send"},
+      {s:["Marco ", " (carry) the relic back personally."],a:"will carry"},
+      {s:["The team ", " (need) extra water supplies."],a:"will need"},
+      {s:["I promise I ", " (not lose) the golden disc."],a:"will not lose"},
+      {s:["This discovery ", " (change) everything we know about this civilisation."],a:"will change"},
+    ]},
+   {id:"5b",tense:"sf",type:"mcq",
+    title:"Predictions vs. Promises",
+    instruction:"Choose will or is/are going to based on the context clue.",
+    questions:[
+      {s:"Look at those storm clouds — it ___ rain again.",opts:["will","is going to","rains","rained"],a:"is going to",ai:1},
+      {s:"Don't worry. I ___ help you carry the equipment.",opts:["am going to","is going to","will","helped"],a:"will",ai:2},
+      {s:"I've already spoken to the professor. I ___ present the relic in April.",opts:["will","am going to","presented","present"],a:"am going to",ai:1},
+      {s:"— The torch is dying! — I ___ get the spare.",opts:["am going to","is going to","will","got"],a:"will",ai:2},
+      {s:"Marco has decided: he ___ write a book about the expedition.",opts:["will","is going to","writes","wrote"],a:"is going to",ai:1},
+      {s:"I think this relic ___ be worth millions.",opts:["is going to","are going to","will","would"],a:"will",ai:2},
+    ]},
+   {id:"5c",tense:"sf",type:"tf",
+    title:"Future Forms — True or False?",
+    instruction:"Is the future form in each sentence grammatically CORRECT (True) or INCORRECT (False)?",
+    questions:[
+      {s:"She <u>will go</u> to the conference next month.",a:"true", explain:"Correct: will + base verb."},
+      {s:"They <u>will going</u> to explore the third cave.",a:"false",explain:"Wrong: 'will going' is not a form. Use 'will go'."},
+      {s:"He <u>is going to present</u> his findings tomorrow.",a:"true", explain:"Correct: is going to + base verb."},
+      {s:"She <u>wills travel</u> to Cairo on Tuesday.",a:"false",explain:"'Wills' does not exist. Use 'will travel'."},
+      {s:"We <u>will not arrive</u> before nightfall.",a:"true", explain:"Correct: will not + base verb."},
+      {s:"<u>Will she comes</u> to the ceremony?",a:"false",explain:"After will, use the base verb: 'Will she come?'"},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L6 — The Night Watch (Past Continuous: Background)
+───────────────────────────────────────────── */
+{num:6,badge:"n6",
+ title:"The Night Watch",
+ sub:"pc · past continuous positive & negative",
+ story:"Marco took the night watch while Lena slept. But strange things were happening all around the camp — sounds, lights, shadows. What was going on while everyone else was resting?",
+ exercises:[
+   {id:"6a",tense:"pc",type:"fill",
+    title:"What Was Happening at Midnight?",
+    instruction:"Use was / were + verb-ing (Past Continuous) to describe ongoing actions at midnight.",
+    questions:[
+      {s:["Marco ", " (stand) at the camp entrance with a lantern."],a:"was standing"},
+      {s:["Lena ", " (dream) about the golden relic."],a:"was dreaming"},
+      {s:["Strange lights ", " (flicker) above the treeline."],a:"were flickering"},
+      {s:["The river ", " (run) faster than usual."],a:"was running"},
+      {s:["Two villagers ", " (approach) the camp silently."],a:"were approaching"},
+      {s:["An owl ", " (call) from somewhere deep in the jungle."],a:"was calling"},
+    ]},
+   {id:"6b",tense:"pc",type:"mcq",
+    title:"The Night Watch — Negative & Questions",
+    instruction:"Choose the correct Past Continuous form.",
+    questions:[
+      {s:"Lena ___ when the noise started — she was awake.",opts:["wasn't sleeping","weren't sleeping","didn't sleep","doesn't sleep"],a:"wasn't sleeping",ai:0},
+      {s:"___ Marco watching the northern path?",opts:["Did","Was","Were","Is"],a:"Was",ai:1},
+      {s:"The strangers ___ — they were gesturing in silence.",opts:["weren't talking","wasn't talking","didn't talk","aren't talking"],a:"weren't talking",ai:0},
+      {s:"What ___ the lights doing above the trees?",opts:["did","were","was","are"],a:"were",ai:1},
+      {s:"___ the villagers carrying weapons?",opts:["Did","Does","Were","Was"],a:"Were",ai:2},
+      {s:"Lena ___ attention — she ___ in her journal.",opts:["wasn't paying / was writing","weren't paying / wrote","didn't pay / writing","wasn't pay / was write"],a:"wasn't paying / was writing",ai:0},
+    ]},
+   {id:"6c",tense:"pc",type:"dialogue",
+    title:"Marco's Report — Dialogue Fill",
+    instruction:"Fill in the blanks in Marco's morning report using Past Continuous or Simple Past.",
+    speakers:["Marco","Lena"],
+    questions:[
+      {speaker:"Marco",s:["At midnight, I ", " (stand) near the fire when I heard footsteps."],a:"was standing"},
+      {speaker:"Lena", s:["What ", " the strangers ", " (do) exactly?"],a:"were, doing"},
+      {speaker:"Marco",s:["They ", " (carry) a large box toward the ruins."],a:"were carrying"},
+      {speaker:"Lena", s:["Did you follow them?"],a:"—"},
+      {speaker:"Marco",s:["No — the path ", " (disappear) into fog."],a:"disappeared"},
+      {speaker:"Lena", s:["While you ", " (watch), I ", " (sleep) — I missed everything!"],a:"were watching, was sleeping"},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L7 — The Interrupted Journey (PC + SP: when/while)
+───────────────────────────────────────────── */
+{num:7,badge:"n7",
+ title:"The Interrupted Journey",
+ sub:"pc + spt · when / while",
+ story:"Every journey has interruptions. While Lena was crossing the ravine, something unexpected stopped her. Timing is everything — and so is tense.",
+ exercises:[
+   {id:"7a",tense:"pc",type:"fill",
+    title:"The Ravine Crossing — When & While",
+    instruction:"Use Past Continuous (was/were + -ing) or Simple Past as logic requires.",
+    questions:[
+      {s:["While Lena ", " (cross) the rope bridge, a plank ", " (snap)."],a:"was crossing, snapped"},
+      {s:["Marco ", " (photograph) the ruins when the ground ", " (shake)."],a:"was photographing, shook"},
+      {s:["When the fog ", " (lift), they ", " (see) a second valley below."],a:"lifted, saw"},
+      {s:["Lena ", " (write) coordinates when her pen ", " (run) out of ink."],a:"was writing, ran"},
+      {s:["While they ", " (descend) the slope, it ", " (begin) to rain."],a:"were descending, began"},
+      {s:["He ", " (wait) at the bottom when she finally ", " (arrive)."],a:"was waiting, arrived"},
+    ]},
+   {id:"7b",tense:"pc",type:"mcq",
+    title:"Choose the Correct Pair",
+    instruction:"Select the verb combination that correctly expresses the interrupted action.",
+    questions:[
+      {s:"While she ___ the bridge, a rope ___.",opts:["crossed/breaks","was crossing/broke","cross/broke","crossed/broke"],a:"was crossing/broke",ai:1},
+      {s:"When Marco ___ around, a snake ___ behind him.",opts:["turned/was sitting","was turning/sat","turned/sat","was turning/sitting"],a:"turned/was sitting",ai:0},
+      {s:"They ___ camp when the first arrow ___ overhead.",opts:["were making/flew","made/was flying","make/flew","made/flew"],a:"were making/flew",ai:0},
+      {s:"While Lena ___, she ___ a hidden inscription.",opts:["dug/was noticing","was digging/noticed","dug/noticed","was digging/was noticing"],a:"was digging/noticed",ai:1},
+      {s:"He ___ the map when the torch suddenly ___.",opts:["studied/went out","was studying/went out","studied/was going out","study/went"],a:"was studying/went out",ai:1},
+    ]},
+   {id:"7c",tense:"pc",type:"rewrite",
+    title:"Fix the Field Notes",
+    instruction:"Each sentence has a when/while tense error. Rewrite it correctly.",
+    questions:[
+      {s:"While she was cross the bridge, a plank snapped.",a:"While she was crossing the bridge, a plank snapped."},
+      {s:"Marco took photos when the ground was shake.",a:"Marco was taking photos when the ground shook."},
+      {s:"When the fog lifts, they saw the valley.",a:"When the fog lifted, they saw the valley."},
+      {s:"She was wrote coordinates when the pen ran out.",a:"She was writing coordinates when the pen ran out."},
+      {s:"They were climbed the hill when it began to rain.",a:"They were climbing the hill when it began to rain."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L8 — The Elder's Story (Mixed Tenses: narration)
+───────────────────────────────────────────── */
+{num:8,badge:"n8",
+ title:"The Elder's Story",
+ sub:"sp · spt · sf · pc · all four tenses",
+ story:"The village elder agrees to speak. Through a translator, he tells a story that spans past, present and future — and Lena must follow every tense shift to understand the legend.",
+ exercises:[
+   {id:"8a",tense:"spt",type:"fill",
+    title:"The Legend — Fill in All Tenses",
+    instruction:"Use the correct tense for each verb. The context clue tells you which one.",
+    questions:[
+      {s:["Our people ", " (live) in this valley for thousands of years. (still true now)"],a:"have lived"},
+      {s:["Long ago, a great king ", " (build) the stone temple you see today."],a:"built"},
+      {s:["He ", " (rule) while the river ", " (run) gold. (simultaneous past)"],a:"ruled, was running"},
+      {s:["One day, the river ", " (stop) — and the gold disappeared forever."],a:"stopped"},
+      {s:["Legend says it ", " (return) when the relic is replaced. (future)"],a:"will return"},
+      {s:["Even now, our elders ", " (say) the relic must not leave the valley."],a:"say"},
+    ]},
+   {id:"8b",tense:"sp",type:"mcq",
+    title:"The Elder's Words — Choose the Tense",
+    instruction:"Select the verb form that best fits the context (tense + meaning).",
+    questions:[
+      {s:"Every evening, the elder ___ the story to the children.",opts:["told","tells","was telling","will tell"],a:"tells",ai:1},
+      {s:"While the translator ___, Lena took careful notes.",opts:["spoke","speaks","was speaking","will speak"],a:"was speaking",ai:2},
+      {s:"The king ___ the golden disc five hundred years ago.",opts:["hides","was hiding","hid","will hide"],a:"hid",ai:2},
+      {s:"Marco ___ the relic right now, so it is safe.",opts:["guards","guarded","was guarding","will guard"],a:"guards",ai:0},
+      {s:"If the relic is returned, peace ___ to the valley.",opts:["returned","return","returns","will return"],a:"will return",ai:3},
+      {s:"The elder ___ for an hour when he suddenly fell silent.",opts:["spoke","speaks","was speaking","will speak"],a:"was speaking",ai:2},
+    ]},
+   {id:"8c",tense:"spt",type:"rewrite",
+    title:"The Translation Errors",
+    instruction:"The translator made tense mistakes. Rewrite each sentence correctly.",
+    questions:[
+      {s:"The king builds the temple five hundred years ago.",a:"The king built the temple five hundred years ago."},
+      {s:"While he was rule, the river runs with gold.",a:"While he was ruling, the river ran with gold."},
+      {s:"Even now, the elder don't trust outsiders.",a:"Even now, the elder doesn't trust outsiders."},
+      {s:"The river will stopped when the relic was stolen.",a:"The river stopped when the relic was stolen."},
+      {s:"Tomorrow, the ceremony will beginning at dawn.",a:"Tomorrow, the ceremony will begin at dawn."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L9 — The Rival Expedition (Questions: all tenses)
+───────────────────────────────────────────── */
+{num:9,badge:"n9",
+ title:"The Rival Expedition",
+ sub:"sp · spt · sf · pc · question formation",
+ story:"A rival team has appeared on the mountain. Who are they? What do they want? Lena needs answers — and that means forming the right questions.",
+ exercises:[
+   {id:"9a",tense:"sp",type:"fill",
+    title:"Forming Questions — Auxiliaries",
+    instruction:"Write the correct auxiliary (Do / Does / Did / Will / Was / Were) to complete each question.",
+    questions:[
+      {s:["", " the rival team carry weapons?  (present habit)"],a:"Do"},
+      {s:["", " their leader speak English?  (present ability)"],a:"Does"},
+      {s:["", " they arrive before us?  (past)"],a:"Did"},
+      {s:["", " they follow us tomorrow?  (future)"],a:"Will"},
+      {s:["", " the rival leader watching our camp?  (past continuous)"],a:"Was"},
+      {s:["", " they camping on the northern ridge last night?  (past continuous)"],a:"Were"},
+    ]},
+   {id:"9b",tense:"spt",type:"order",
+    title:"Form the Question",
+    instruction:"Arrange the words to build a grammatically correct question.",
+    questions:[
+      {w:["did","the","rival","Where","camp","set","team","?"],a:"Where did the rival team set camp ?"},
+      {w:["they","following","Were","us","all","along","?"],a:"Were they following us all along ?"},
+      {w:["she","Will","the","return","relic","?"],a:"Will she return the relic ?"},
+      {w:["does","leader","What","their","want","?"],a:"What does their leader want ?"},
+      {w:["crossing","rival","the","Was","the","leader","valley","?"],a:"Was the rival leader crossing the valley ?"},
+    ]},
+   {id:"9c",tense:"pc",type:"mcq",
+    title:"Questions About the Rivals — MCQ",
+    instruction:"Choose the question form that is grammatically correct and contextually precise.",
+    questions:[
+      {s:"___ the rivals steal the map from the cave?",opts:["Do","Did","Were","Are"],a:"Did",ai:1},
+      {s:"___ she wearing Lena's badge when she was caught?",opts:["Did","Was","Were","Does"],a:"Was",ai:1},
+      {s:"Where ___ the rival team go after dark?",opts:["does","did","were","was"],a:"did",ai:1},
+      {s:"___ they going to hand over the relic peacefully?",opts:["Will","Are","Did","Does"],a:"Are",ai:1},
+      {s:"What ___ the rival leader doing at the waterfall?",opts:["did","does","was","were"],a:"was",ai:2},
+      {s:"___ Marco trust the rival team's guide?",opts:["Did","Was","Does","Were"],a:"Does",ai:2},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L10 — The Waterfall Revelation (Time Expressions)
+───────────────────────────────────────────── */
+{num:10,badge:"n10",
+ title:"The Waterfall Revelation",
+ sub:"all tenses · time expressions",
+ story:"Behind the waterfall was the real entrance to the temple. Time works differently here — and every tense has its own time expression. Get them right.",
+ exercises:[
+   {id:"10a",tense:"sp",type:"mcq",
+    title:"Time Expressions — Match the Tense",
+    instruction:"Choose the time expression that logically and grammatically matches the tense in the sentence.",
+    questions:[
+      {s:"Lena ___ visits the ruins. It's a habit.",opts:["yesterday","last week","every morning","two days ago"],a:"every morning",ai:2},
+      {s:"The waterfall ___ roared. We could hear it a mile away.",opts:["always","tomorrow","last night","next week"],a:"last night",ai:2},
+      {s:"They ___ will present the relic.",opts:["yesterday","last month","every year","next Thursday"],a:"next Thursday",ai:3},
+      {s:"Marco ___ reading the inscriptions when she called.",opts:["tomorrow","since","was","every"],a:"was",ai:2},
+      {s:"The temple ___ stands in the same place. Nothing has moved.",opts:["will","last night","still","yesterday"],a:"still",ai:2},
+      {s:"It ___ rain during our descent.",opts:["always","every day","will","last"],a:"will",ai:2},
+    ]},
+   {id:"10b",tense:"spt",type:"tf",
+    title:"Tense + Time Expression — True or False?",
+    instruction:"Does the time expression correctly match the tense? True = correct match, False = wrong match.",
+    questions:[
+      {s:"She <u>will go</u> to the conference <u>last Tuesday</u>.",a:"false",explain:"'Last Tuesday' = past. Use Simple Past: 'She went to the conference last Tuesday.'"},
+      {s:"He <u>studied</u> all night <u>yesterday</u>.",a:"true", explain:"'Yesterday' correctly pairs with Simple Past."},
+      {s:"They <u>are going to climb</u> the peak <u>tomorrow</u>.",a:"true", explain:"'Tomorrow' correctly pairs with future form."},
+      {s:"She <u>was sleeping</u> <u>next Friday</u>.",a:"false",explain:"'Next Friday' is future — Past Continuous cannot describe future. Use 'will sleep'."},
+      {s:"He <u>travels</u> to the ruins <u>every spring</u>.",a:"true", explain:"'Every spring' = habit → Simple Present is correct."},
+      {s:"Marco <u>left</u> the camp <u>next week</u>.",a:"false",explain:"'Next week' is future. Use 'Marco will leave the camp next week.'"},
+    ]},
+   {id:"10c",tense:"sf",type:"fill",
+    title:"Complete With the Right Tense",
+    instruction:"Fill in with the most logical tense based on the time expression given.",
+    questions:[
+      {s:["Every day, Lena ", " (examine) the inscriptions for new clues."],a:"examines"},
+      {s:["While Marco ", " (descend) the ladder, a bat flew past his face."],a:"was descending"},
+      {s:["Yesterday, she ", " (discover) a second chamber behind the waterfall."],a:"discovered"},
+      {s:["Next month, she ", " (present) the findings at a world conference."],a:"will present"},
+      {s:["At the moment the door opened, something ", " (move) inside."],a:"was moving"},
+      {s:["Right now, the temple ", " (sit) in silence — exactly as it always has."],a:"sits"},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L11 — The Stative Verb Trap (Stative vs Dynamic)
+───────────────────────────────────────────── */
+{num:11,badge:"n11",
+ title:"The Stative Verb Trap",
+ sub:"sp · pc · stative verbs",
+ story:"Some verbs refuse to be continuous. Know, believe, understand, own, seem… they describe states, not actions. Lena walked into the trap — will you?",
+ exercises:[
+   {id:"11a",tense:"sp",type:"mcq",
+    title:"Stative or Dynamic? — Choose the Form",
+    instruction:"Stative verbs (know, believe, want, understand, see, seem, own, need, like, hate, remember, mean) do NOT use continuous forms. Choose correctly.",
+    questions:[
+      {s:"Lena ___ the relic belongs to the valley.",opts:["is believing","believes","was believing","believed"],a:"believes",ai:1},
+      {s:"I ___ what the inscription means now.",opts:["am understanding","was understanding","understand","understood"],a:"understand",ai:2},
+      {s:"The ancient stone ___ heavier than it looks.",opts:["is seeming","seems","seemed","was seeming"],a:"seems",ai:1},
+      {s:"Marco ___ three languages at the moment of discovery.",opts:["was knowing","knew","is knowing","know"],a:"knew",ai:1},
+      {s:"She ___ every cave on this mountain by heart.",opts:["is knowing","was knowing","knows","knew"],a:"knows",ai:2},
+      {s:"The rival team ___ the map when they arrived.",opts:["was wanting","want","wanted","are wanting"],a:"wanted",ai:2},
+    ]},
+   {id:"11b",tense:"pc",type:"tf",
+    title:"Stative Verbs — True or False?",
+    instruction:"Is the use of the continuous form correct (True) or wrong (False)?",
+    questions:[
+      {s:"She <u>was running</u> when the alarm went off.",a:"true", explain:"'Run' is a dynamic verb — continuous is correct."},
+      {s:"He <u>was knowing</u> the answer all along.",a:"false",explain:"'Know' is stative — use 'He knew the answer all along.'"},
+      {s:"They <u>were digging</u> at the site when it rained.",a:"true", explain:"'Dig' is dynamic — continuous is correct."},
+      {s:"She <u>was owning</u> a rare map of the region.",a:"false",explain:"'Own' is stative — use 'She owned a rare map.'"},
+      {s:"Marco <u>was climbing</u> the cliff face at dawn.",a:"true", explain:"'Climb' is dynamic — continuous is correct."},
+      {s:"It <u>was seeming</u> dangerous to continue.",a:"false",explain:"'Seem' is stative — use 'It seemed dangerous to continue.'"},
+    ]},
+   {id:"11c",tense:"sp",type:"rewrite",
+    title:"Correct the Stative Verb Errors",
+    instruction:"Fix each sentence by changing the continuous form to the correct simple form.",
+    questions:[
+      {s:"Lena was knowing the temple's location all along.",a:"Lena knew the temple's location all along."},
+      {s:"The relic is seeming much older than expected.",a:"The relic seems much older than expected."},
+      {s:"Marco is believing the rival team left the valley.",a:"Marco believes the rival team left the valley."},
+      {s:"She was understanding the danger of returning alone.",a:"She understood the danger of returning alone."},
+      {s:"The village elder is owning the only copy of the map.",a:"The village elder owns the only copy of the map."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L12 — The Coded Message (Present Perfect intro)
+───────────────────────────────────────────── */
+{num:12,badge:"n12",
+ title:"The Coded Message",
+ sub:"ph · present perfect: have / has + past participle",
+ story:"Someone left a coded message at the temple door. It connects the past to the present. That connection has a name: the Present Perfect.",
+ exercises:[
+   {id:"12a",tense:"ph",type:"fill",
+    title:"The Temple Door — Present Perfect Fill",
+    instruction:"Write have / has + the past participle. The action is in the past but connects to now.",
+    questions:[
+      {s:["Someone ", " (leave) a message on the temple door."],a:"has left"},
+      {s:["Lena ", " (never see) this symbol before."],a:"has never seen"},
+      {s:["The rivals ", " (already open) the inner chamber!"],a:"have already opened"},
+      {s:["We ", " (lose) three hours trying to decode the message."],a:"have lost"},
+      {s:["Marco ", " (find) a second relic in the east corridor."],a:"has found"},
+      {s:["I ", " (just realise) what the symbol means."],a:"have just realised"},
+    ]},
+   {id:"12b",tense:"ph",type:"mcq",
+    title:"Present Perfect vs Simple Past",
+    instruction:"Choose Present Perfect (have/has + pp) or Simple Past based on context.",
+    questions:[
+      {s:"She ___ three expeditions so far. (up to now)",opts:["led","was leading","has led","had led"],a:"has led",ai:2},
+      {s:"She ___ the first expedition in 2018. (specific time)",opts:["has led","had led","led","was leading"],a:"led",ai:2},
+      {s:"Marco ___ the cipher yet — he's still working. (up to now)",opts:["hasn't solved","didn't solve","wasn't solving","won't solve"],a:"hasn't solved",ai:0},
+      {s:"___ you ever explored a cave before? (life experience)",opts:["Did","Have","Were","Do"],a:"Have",ai:1},
+      {s:"The rivals ___ last Tuesday. (finished event, specific time)",opts:["have arrived","arrived","have been arriving","were arriving"],a:"arrived",ai:1},
+      {s:"Lena ___ just ___ the final inscription. (just completed)",opts:["has/decoded","did/decode","was/decoding","is/decoding"],a:"has/decoded",ai:0},
+    ]},
+   {id:"12c",tense:"ph",type:"rewrite",
+    title:"Connect Past to Present",
+    instruction:"Rewrite the sentence in the Present Perfect to show a past action connected to now.",
+    questions:[
+      {s:"She saw that symbol before. (use 'has seen')",a:"She has seen that symbol before."},
+      {s:"Marco found a second relic. (use 'has found')",a:"Marco has found a second relic."},
+      {s:"They opened the inner chamber. (use 'have opened')",a:"They have opened the inner chamber."},
+      {s:"Lena decoded the message. (use 'has decoded')",a:"Lena has decoded the message."},
+      {s:"The rivals left the valley. (use 'have left')",a:"The rivals have left the valley."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L13 — The Rival's Confession (Dialogue)
+───────────────────────────────────────────── */
+{num:13,badge:"n13",
+ title:"The Rival's Confession",
+ sub:"spt · sf · ph · mixed tenses in dialogue",
+ story:"The rival leader, Professor Crane, is caught at the temple gate. Face to face, he makes his confession. Every sentence must be in exactly the right tense.",
+ exercises:[
+   {id:"13a",tense:"spt",type:"dialogue",
+    title:"The Interrogation — Dialogue Fill",
+    instruction:"Complete the dialogue with the correct verb form.",
+    speakers:["Lena","Crane"],
+    questions:[
+      {speaker:"Lena", s:["How long ", " you ", " (follow) us?"],a:"have, been following"},
+      {speaker:"Crane",s:["I ", " (track) your route since Tunis."],a:"have been tracking"},
+      {speaker:"Lena", s:["And the relic — ", " you ", " (already steal) the original?"],a:"have, already stolen"},
+      {speaker:"Crane",s:["No. My team only ", " (photograph) it last night."],a:"photographed"},
+      {speaker:"Lena", s:["What ", " you ", " (plan) to do with the map?"],a:"were, planning"},
+      {speaker:"Crane",s:["I ", " (want) to publish it — that is all."],a:"wanted"},
+    ]},
+   {id:"13b",tense:"spt",type:"mcq",
+    title:"Crane's Statement — Choose Carefully",
+    instruction:"Select the correct tense for each gap in Crane's written statement.",
+    questions:[
+      {s:"I ___ the expedition team for three weeks.",opts:["was following","followed","am following","follow"],a:"was following",ai:0},
+      {s:"I ___ the cave before Lena's team arrived.",opts:["discover","discovered","was discovering","have discover"],a:"discovered",ai:1},
+      {s:"My team ___ never ___ to steal the relic.",opts:["has/intend","have/intended","had/intending","did/intend"],a:"have/intended",ai:1},
+      {s:"I believe this discovery ___ the academic world.",opts:["transforms","will transform","transformed","was transforming"],a:"will transform",ai:1},
+      {s:"While my team ___ the site, we found a third chamber.",opts:["mapped","were mapping","maps","will map"],a:"were mapping",ai:1},
+      {s:"I ___ already ___ my findings with three universities.",opts:["have/shared","did/share","was/sharing","will/share"],a:"have/shared",ai:0},
+    ]},
+   {id:"13c",tense:"ph",type:"rewrite",
+    title:"Fix Crane's Confession",
+    instruction:"Each sentence in Crane's statement has a tense error. Rewrite it correctly.",
+    questions:[
+      {s:"I follow this team since they left Tunis.",a:"I have been following this team since they left Tunis."},
+      {s:"My team doesn't intended to cause harm.",a:"My team did not intend to cause harm."},
+      {s:"We was mapping the site when Lena arrived.",a:"We were mapping the site when Lena arrived."},
+      {s:"I will already share my notes with the university.",a:"I have already shared my notes with the university."},
+      {s:"The third chamber contains artefacts we never seen before.",a:"The third chamber contains artefacts we have never seen before."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L14 — The Final Descent (Conditionals Type 1)
+───────────────────────────────────────────── */
+{num:14,badge:"n14",
+ title:"The Final Descent",
+ sub:"sf · sp · type 1 conditionals",
+ story:"The last chamber lies below. Before going in, Lena draws up every possible scenario. If this, then that. Type 1 conditionals — real possibilities.",
+ exercises:[
+   {id:"14a",tense:"sf",type:"fill",
+    title:"Planning Every Scenario — Type 1 If",
+    instruction:"Type 1: If + Simple Present → will + base verb. Fill in both blanks.",
+    questions:[
+      {s:["If the floor ", " (hold), we ", " (descend) safely."],a:"holds, will descend"},
+      {s:["Unless Marco ", " (carry) the rope, we ", " (not get) down."],a:"carries, will not get"},
+      {s:["If the rival team ", " (arrive) first, they ", " (take) everything."],a:"arrives, will take"},
+      {s:["As soon as Lena ", " (reach) the chamber, she ", " (signal) the base."],a:"reaches, will signal"},
+      {s:["If the torch ", " (go) out, we ", " (use) the emergency light."],a:"goes, will use"},
+      {s:["Unless the door ", " (open) from inside, they ", " (have) to break it."],a:"opens, will have"},
+    ]},
+   {id:"14b",tense:"sf",type:"mcq",
+    title:"Conditional Sentences — Choose Correctly",
+    instruction:"Select the correct pair of verb forms for each Type 1 conditional.",
+    questions:[
+      {s:"If Lena ___ the key, the door ___ open.",opts:["finds/will","found/would","find/will","finds/opens"],a:"finds/will",ai:0},
+      {s:"Unless they ___ careful, the floor ___ collapse.",opts:["are/will","were/would","are/collapses","is/will"],a:"are/will",ai:0},
+      {s:"As soon as they ___ inside, Marco ___ record everything.",opts:["get/will","got/would","gets/will","get/would"],a:"get/will",ai:2},
+      {s:"If the light ___ out, nothing ___.",opts:["goes/will be visible","went/would be visible","go/will visible","goes/visible"],a:"goes/will be visible",ai:0},
+      {s:"Unless the team ___ by dawn, the mission fails.",opts:["arrive","will arrive","arrived","are arriving"],a:"arrive",ai:0},
+    ]},
+   {id:"14c",tense:"sf",type:"rewrite",
+    title:"Fix the Conditions",
+    instruction:"Each conditional sentence has a tense error. Rewrite it correctly.",
+    questions:[
+      {s:"If she will find the key, the door will open.",a:"If she finds the key, the door will open."},
+      {s:"Unless he won't carry the rope, we won't get down.",a:"Unless he carries the rope, we won't get down."},
+      {s:"As soon as the sun will rise, they will begin.",a:"As soon as the sun rises, they will begin."},
+      {s:"If the floor collapsed, we will be in danger.",a:"If the floor collapses, we will be in danger."},
+      {s:"They will succeed if they will work together.",a:"They will succeed if they work together."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L15 — The Inner Sanctum (Tense Consistency in Paragraphs)
+───────────────────────────────────────────── */
+{num:15,badge:"n15",
+ title:"The Inner Sanctum",
+ sub:"all tenses · tense consistency",
+ story:"The inner sanctum holds the truth about the relic. But tense must be consistent — jumping randomly between past and present breaks the story's spell.",
+ exercises:[
+   {id:"15a",tense:"spt",type:"fill",
+    title:"The Sanctum Chronicle — Consistent Tenses",
+    instruction:"This paragraph is set in the PAST. Choose the correct past tense for each verb.",
+    questions:[
+      {s:["The chamber ", " (be) perfectly circular."],a:"was"},
+      {s:["Twelve stone pillars ", " (stand) in a ring around the central altar."],a:"stood"},
+      {s:["While Lena ", " (approach) the altar, the floor ", " (vibrate)."],a:"was approaching, vibrated"},
+      {s:["She ", " (place) the golden disc on the altar and ", " (step) back."],a:"placed, stepped"},
+      {s:["The vibration ", " (stop), and the room ", " (fill) with warm light."],a:"stopped, filled"},
+      {s:["Marco ", " (watch) in silence from the doorway."],a:"was watching"},
+    ]},
+   {id:"15b",tense:"sp",type:"mcq",
+    title:"Spot the Tense Inconsistency",
+    instruction:"One sentence in each group breaks the tense consistency. Choose the one that is WRONG for the context (a past narrative).",
+    questions:[
+      {s:"Which sentence breaks the past narrative?",opts:["She entered carefully.","The door creaked open.","Light floods the room.","He waited by the entrance."],a:"Light floods the room.",ai:2},
+      {s:"Which sentence does NOT belong in a present-tense description?",opts:["The temple stands on a cliff.","Vines cover the stone walls.","The river ran swiftly past it.","Ancient symbols line the archway."],a:"The river ran swiftly past it.",ai:2},
+      {s:"Which sentence breaks a future sequence?",opts:["They will return the relic.","The ceremony will begin at dawn.","She walked to the altar.","Marco will carry the disc."],a:"She walked to the altar.",ai:2},
+      {s:"Which sentence does NOT fit a past continuous scene?",opts:["Lena was writing in her journal.","Marco was watching the path.","The birds sing in the trees.","A candle was flickering on the altar."],a:"The birds sing in the trees.",ai:2},
+      {s:"Which sentence is grammatically inconsistent with 'While she was descending…'?",opts:["…Marco was waiting below.","…the rope suddenly snaps.","…a bat flew past her.","…she spotted a carving."],a:"…the rope suddenly snaps.",ai:1},
+    ]},
+   {id:"15c",tense:"spt",type:"rewrite",
+    title:"Fix the Inconsistent Paragraph",
+    instruction:"Rewrite each sentence to match the narrative tense indicated in brackets.",
+    questions:[
+      {s:"She places the disc on the altar. [PAST]",a:"She placed the disc on the altar."},
+      {s:"The light will fill the room slowly. [PAST CONTINUOUS: was/were + -ing]",a:"The light was filling the room slowly."},
+      {s:"Marco stood at the door and watches carefully. [PAST — fix consistency]",a:"Marco stood at the door and watched carefully."},
+      {s:"She realised the relic has always belonged here. [Past Perfect]",a:"She realised the relic had always belonged here."},
+      {s:"As the ceremony begins, the whole valley was silent. [fix tense clash]",a:"As the ceremony began, the whole valley was silent."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L16 — The Ceremony (Complex Sentences)
+───────────────────────────────────────────── */
+{num:16,badge:"n16",
+ title:"The Ceremony",
+ sub:"all tenses · by the time · as long as · unless",
+ story:"The ceremony of return has begun. Time clauses connect events. By the time it ends, will Lena have changed the world — or just this valley?",
+ exercises:[
+   {id:"16a",tense:"sf",type:"fill",
+    title:"Time Clauses — Fill Both Blanks",
+    instruction:"Use the correct tense for each clause: Simple Present in time/condition clauses; will + verb in result clauses.",
+    questions:[
+      {s:["By the time the ceremony ", " (end), the sun ", " (set)."],a:"ends, will have set"},
+      {s:["As long as they ", " (remain) respectful, the elder ", " (continue)."],a:"remain, will continue"},
+      {s:["Unless the relic ", " (reach) the altar by midnight, the ritual ", " (fail)."],a:"reaches, will fail"},
+      {s:["Once the light ", " (appear), the circle ", " (be) complete."],a:"appears, will be"},
+      {s:["After Marco ", " (place) the final stone, the door ", " (open)."],a:"places, will open"},
+      {s:["Before they ", " (leave), Lena ", " (photograph) every corner of the chamber."],a:"leave, will photograph"},
+    ]},
+   {id:"16b",tense:"sf",type:"mcq",
+    title:"Complex Clause MCQ",
+    instruction:"Choose the sentence where BOTH clauses are correctly formed.",
+    questions:[
+      {s:"Which sentence is correct?",opts:["By the time she arrives, he will leave.","By the time she arrives, he will have left.","By the time she will arrive, he leaves.","By the time she arrived, he will leave."],a:"By the time she arrives, he will have left.",ai:1},
+      {s:"Which sentence is correct?",opts:["Unless they cooperate, the plan will fail.","Unless they will cooperate, the plan fails.","Unless they cooperated, the plan will fail.","Unless they cooperating, the plan fails."],a:"Unless they cooperate, the plan will fail.",ai:0},
+      {s:"Which sentence is correct?",opts:["As soon as she will call, he answers.","As soon as she calls, he will answer.","As soon as she called, he will answer.","As soon as she calls, he answered."],a:"As soon as she calls, he will answer.",ai:1},
+      {s:"Which is correct?",opts:["While they were climbing, the rope broke.","While they climb, the rope was breaking.","While they were climbing, the rope was breaking.","While they climbed, the rope was breaking."],a:"While they were climbing, the rope broke.",ai:0},
+      {s:"Which is correct?",opts:["By the time I will arrive, they left.","By the time I arrive, they will have left.","By the time I arrived, they will leave.","By the time I arrive, they left."],a:"By the time I arrive, they will have left.",ai:1},
+    ]},
+   {id:"16c",tense:"sf",type:"rewrite",
+    title:"Fix the Complex Clauses",
+    instruction:"Each sentence has an error in the time or condition clause. Rewrite it correctly.",
+    questions:[
+      {s:"By the time she will arrive, the ceremony will be over.",a:"By the time she arrives, the ceremony will be over."},
+      {s:"Unless the relic won't reach the altar, the ritual will fail.",a:"Unless the relic reaches the altar, the ritual will fail."},
+      {s:"As soon as the light will appear, the door will open.",a:"As soon as the light appears, the door will open."},
+      {s:"After the sun will set, the elder will close the ceremony.",a:"After the sun sets, the elder will close the ceremony."},
+      {s:"Once they will leave, the temple will seal itself.",a:"Once they leave, the temple will seal itself."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L17 — The Report (Formal Writing & Register)
+───────────────────────────────────────────── */
+{num:17,badge:"n17",
+ title:"The Report",
+ sub:"all tenses · formal register · academic tense",
+ story:"Back at the university, Lena must write her official report. Academic English has strict rules about tense. One wrong tense and the whole report loses credibility.",
+ exercises:[
+   {id:"17a",tense:"spt",type:"fill",
+    title:"Lena's Academic Report — Fill in the Tense",
+    instruction:"Complete the report with the correct formal tense. Context clues are in brackets.",
+    questions:[
+      {s:["The expedition ", " (take) place over fourteen days in June. (specific past event)"],a:"took"},
+      {s:["At the time of discovery, the team ", " (photograph) the eastern wall. (background action in past)"],a:"was photographing"},
+      {s:["The relic ", " (be) a circular golden disc measuring 34 cm in diameter. (timeless description)"],a:"is"},
+      {s:["Future analysis ", " (determine) the disc's exact age. (prediction)"],a:"will determine"},
+      {s:["The team ", " (successfully return) the artefact to the valley. (completed, relevant now)"],a:"has successfully returned"},
+      {s:["These findings ", " (challenge) previous assumptions about the civilisation. (present relevance)"],a:"challenge"},
+    ]},
+   {id:"17b",tense:"sp",type:"mcq",
+    title:"Formal Register — Sentence Precision",
+    instruction:"In formal/academic writing, choose the more precise or correct verb form.",
+    questions:[
+      {s:"The data ___ that the relic is over 800 years old.",opts:["are suggesting","suggested","suggests","will suggest"],a:"suggests",ai:2},
+      {s:"While the team ___ the chamber, a second corridor was discovered.",opts:["was excavating","excavated","excavates","will excavate"],a:"was excavating",ai:0},
+      {s:"The professor stated that the relic ___ to the valley at once.",opts:["was returning","will return","returns","must be returned"],a:"must be returned",ai:3},
+      {s:"The report concludes that further study ___ required.",opts:["is","was","were","will"],a:"is",ai:0},
+      {s:"As a result of the expedition, three new sites ___ identified.",opts:["were","are being","will","have been"],a:"have been",ai:3},
+      {s:"The committee ___ its final decision at the conference next spring.",opts:["announced","was announcing","will announce","is announcing"],a:"will announce",ai:2},
+    ]},
+   {id:"17c",tense:"spt",type:"rewrite",
+    title:"Formal Errors — Rewrite for the Report",
+    instruction:"Rewrite each sentence to fix the tense error in a formal writing context.",
+    questions:[
+      {s:"Last year, the university will fund three expeditions.",a:"Last year, the university funded three expeditions."},
+      {s:"While the board is discussing the findings, a rival published a summary.",a:"While the board was discussing the findings, a rival published a summary."},
+      {s:"The analysis suggest that the relic is extremely rare.",a:"The analysis suggests that the relic is extremely rare."},
+      {s:"The team returned the artefact and the ceremony will begin.",a:"The team returned the artefact and the ceremony began."},
+      {s:"It is expected that further excavation is reveal more chambers.",a:"It is expected that further excavation will reveal more chambers."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L18 — The Exhibition (Passive Voice Introduction)
+───────────────────────────────────────────── */
+{num:18,badge:"n18",
+ title:"The Exhibition",
+ sub:"all tenses · passive voice introduction",
+ story:"The relic goes on exhibition. In formal contexts, we often say 'the relic was found' rather than 'Lena found the relic'. This is the passive voice — and tense matters here too.",
+ exercises:[
+   {id:"18a",tense:"spt",type:"fill",
+    title:"Active to Passive — Fill in the Passive Form",
+    instruction:"Rewrite the active verb as a passive. Use the correct tense: was/were + past participle.",
+    questions:[
+      {s:["The relic ", " (discover) in the inner sanctum. (passive, past)"],a:"was discovered"},
+      {s:["The inscriptions ", " (photograph) before the chamber was sealed. (passive, past)"],a:"were photographed"},
+      {s:["The map ", " (create) by an unknown cartographer. (passive, past)"],a:"was created"},
+      {s:["Three chambers ", " (seal) after the ceremony. (passive, past)"],a:"were sealed"},
+      {s:["The relic ", " (currently exhibit) at the National Museum. (passive, present)"],a:"is currently exhibited"},
+      {s:["More artefacts ", " (expect to find) in the coming months. (passive, future)"],a:"are expected to be found"},
+    ]},
+   {id:"18b",tense:"spt",type:"mcq",
+    title:"Passive or Active? — Choose the Best Form",
+    instruction:"Select the passive or active form that best fits the formal context.",
+    questions:[
+      {s:"The golden disc ___ in a glass case at the centre of the exhibition.",opts:["displays","is displayed","displayed","was displaying"],a:"is displayed",ai:1},
+      {s:"Professor Hart ___ the relic on 14 June.",opts:["was discovered","discovered","has been discovered","is discovered"],a:"discovered",ai:1},
+      {s:"The exhibition ___ by over 10,000 visitors in its first week.",opts:["visited","is visited","was visited","were visited"],a:"was visited",ai:2},
+      {s:"The relic ___ to its permanent home after the exhibition closes.",opts:["will return","will be returned","returns","was returned"],a:"will be returned",ai:1},
+      {s:"A new display case ___ specially ___ for the relic.",opts:["was/built","is/build","were/built","was/building"],a:"was/built",ai:0},
+      {s:"The discovery ___ as one of the most significant of the century.",opts:["regards","has been regarded","regarded","were regarding"],a:"has been regarded",ai:1},
+    ]},
+   {id:"18c",tense:"spt",type:"rewrite",
+    title:"Active → Passive Rewrite",
+    instruction:"Rewrite each active sentence in the PASSIVE voice, keeping the same tense.",
+    questions:[
+      {s:"Lena discovered the relic. (Simple Past passive)",a:"The relic was discovered by Lena."},
+      {s:"The university funds the expedition. (Simple Present passive)",a:"The expedition is funded by the university."},
+      {s:"Experts will analyse the disc. (Simple Future passive)",a:"The disc will be analysed by experts."},
+      {s:"The team photographed every inscription. (Simple Past passive)",a:"Every inscription was photographed by the team."},
+      {s:"Thousands of people are visiting the exhibition. (Present Continuous passive)",a:"The exhibition is being visited by thousands of people."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L19 — The Second Expedition (Advanced Mixed)
+───────────────────────────────────────────── */
+{num:19,badge:"n19",
+ title:"The Second Expedition",
+ sub:"all tenses · advanced mixed · complex errors",
+ story:"A year later. Lena is back. A second valley, a second mystery. Every tense, every form — at full speed. This is where everything comes together.",
+ exercises:[
+   {id:"19a",tense:"spt",type:"fill",
+    title:"The Second Expedition — All Tenses",
+    instruction:"Fill in the correct tense. Each sentence has a unique time context — read it carefully.",
+    questions:[
+      {s:["Since the first expedition, Lena ", " (publish) two papers on the subject."],a:"has published"},
+      {s:["Right now, she ", " (prepare) her team for the second descent."],a:"is preparing"},
+      {s:["While she ", " (brief) the team, Marco realised they had forgotten the ropes."],a:"was briefing"},
+      {s:["If the weather ", " (hold), they will reach the valley by Thursday."],a:"holds"},
+      {s:["By next month, she ", " (complete) all three planned excavations."],a:"will have completed"},
+      {s:["The second valley ", " (exist) in legends, but no one has confirmed it — until now."],a:"has always existed"},
+    ]},
+   {id:"19b",tense:"sp",type:"mcq",
+    title:"Advanced Mixed MCQ — All Tenses",
+    instruction:"Choose the most grammatically precise and contextually appropriate answer.",
+    questions:[
+      {s:"At the exact moment the floor ___, the team ___ the chamber.",opts:["gave way/was entering","gives way/was entering","gave way/entered","was giving way/entered"],a:"gave way/was entering",ai:0},
+      {s:"She ___ three expeditions before she turned forty.",opts:["leads","led","was leading","has led"],a:"led",ai:1},
+      {s:"Physics ___ that matter cannot be created or destroyed. (universal truth)",opts:["stated","was stating","states","will state"],a:"states",ai:2},
+      {s:"Don't worry — the technician ___ fix the equipment by noon.",opts:["is fixing","fixed","will","fixes"],a:"will",ai:2},
+      {s:"She ___ the article all weekend, so she was exhausted on Monday.",opts:["writes","was writing","will write","wrote"],a:"was writing",ai:1},
+      {s:"By the time the rescue team arrived, the explorers ___ for three days.",opts:["survived","were surviving","had survived","have survived"],a:"had survived",ai:2},
+    ]},
+   {id:"19c",tense:"pc",type:"rewrite",
+    title:"Expert Error Correction",
+    instruction:"Each sentence contains one or more advanced errors. Rewrite the fully corrected version.",
+    questions:[
+      {s:"While the delegates were debate, a journalist published the story online.",a:"While the delegates were debating, a journalist published the story online."},
+      {s:"She is always late — it became her reputation over the past year.",a:"She is always late — it has become her reputation over the past year."},
+      {s:"If the committee will approve, construction begins next spring.",a:"If the committee approves, construction will begin next spring."},
+      {s:"He didn't realised she already left before he arrived.",a:"He didn't realise she had already left before he arrived."},
+      {s:"The witness was claiming she seen two men enter the building.",a:"The witness claimed she had seen two men enter the building."},
+    ]},
+ ]
+},
+
+/* ─────────────────────────────────────────────
+   L20 — The Legend Lives On (Master Challenge)
+───────────────────────────────────────────── */
+{num:20,badge:"n20",
+ title:"The Legend Lives On",
+ sub:"all tenses · all types · master challenge",
+ story:"The expedition is over. The legend is real. And now, the story must be told — perfectly, in every tense, in every form. This is the final chapter. Are you ready?",
+ exercises:[
+   {id:"20a",tense:"spt",type:"fill",
+    title:"The Final Chronicle — All Tenses, One Passage",
+    instruction:"Fill in each blank with the most precise tense. Read the whole passage before starting.",
+    questions:[
+      {s:["Every year, archaeologists from around the world ", " (study) this valley."],a:"study"},
+      {s:["But it was Lena Hart who ", " (make) the defining discovery."],a:"made"},
+      {s:["She ", " (work) in a remote jungle when the ground literally opened before her."],a:"was working"},
+      {s:["Since then, the site ", " (attract) over a hundred researchers."],a:"has attracted"},
+      {s:["If funding continues, the team ", " (complete) the full excavation within two years."],a:"will complete"},
+      {s:["The legend of the golden disc ", " (no longer be) a legend — it is history."],a:"is no longer"},
+    ]},
+   {id:"20b",tense:"sp",type:"mcq",
+    title:"Master MCQ — All Tenses, Full Precision",
+    instruction:"Each question tests a specific nuance. Choose carefully.",
+    questions:[
+      {s:"Water ___ at 100°C at sea level. (scientific truth)",opts:["boiled","was boiling","boils","will boil"],a:"boils",ai:2},
+      {s:"At the exact moment the door opened, Lena ___ the inscription.",opts:["reads","was reading","read","will read"],a:"was reading",ai:1},
+      {s:"By the time the second team arrives, Lena ___ the site.",opts:["will have documented","documents","documented","was documenting"],a:"will have documented",ai:0},
+      {s:"She ___ three major discoveries over the course of her career.",opts:["makes","was making","will make","has made"],a:"has made",ai:3},
+      {s:"Unless the funding ___, the second excavation ___ ahead.",opts:["is approved/will go","will be approved/goes","approved/will go","is approving/goes"],a:"is approved/will go",ai:0},
+      {s:"The expedition ___ that night in 2024 when Lena found the first symbol.",opts:["begins","was beginning","began","has begun"],a:"began",ai:2},
+    ]},
+   {id:"20c",tense:"pc",type:"rewrite",
+    title:"The Master Rewrite — Final Chapter",
+    instruction:"These sentences are from the published book about the expedition. Each has a nuanced error. Rewrite each perfectly.",
+    questions:[
+      {s:"Lena was study in her tent when the ground suddenly gave way.",a:"Lena was studying in her tent when the ground suddenly gave way."},
+      {s:"The relic, which discovers in June 2024, is now in the National Museum.",a:"The relic, which was discovered in June 2024, is now in the National Museum."},
+      {s:"While the elder was telling the legend, everyone listened in complete silence.",a:"While the elder was telling the legend, everyone listened in complete silence."},
+      {s:"If funding will continue, the team will complete the excavation by 2026.",a:"If funding continues, the team will complete the excavation by 2026."},
+      {s:"By the time the book was published, Lena had already began her third expedition.",a:"By the time the book was published, Lena had already begun her third expedition."},
+    ]},
+ ]
+},
+
+];
+
+/* ══════════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════════ */
+const ST = {};
+
+/* ══════════════════════════════════════════════════════════════════
+   BUILD DOM
+══════════════════════════════════════════════════════════════════ */
+function buildAll(){
+  buildMap();
+  const root = document.getElementById('mainArea');
+  root.innerHTML = '';
+
+  LEVELS.forEach((lv, li)=>{
+    // chapter intro
+    const intro = document.createElement('div');
+    intro.className = 'chapter-intro';
+    intro.innerHTML = `
+      <div class="chapter-num">Chapter ${lv.num} of 20</div>
+      <div class="chapter-title">${lv.title}</div>
+      <div class="chapter-story">${lv.story}</div>`;
+    root.appendChild(intro);
+
+    const card = document.createElement('div');
+    card.className = 'level-card'+(li===0?' open':'');
+    card.id = 'lc-'+lv.num;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'level-header';
+    hdr.onclick = ()=>{ card.classList.toggle('open'); };
+    hdr.innerHTML = `
+      <div class="lv-num ${lv.badge}">L${lv.num}</div>
+      <div class="lv-info">
+        <div class="lv-title">${lv.title}</div>
+        <div class="lv-sub">${lv.sub}</div>
+      </div>
+      <span class="lv-status" id="lvst-${lv.num}"></span>
+      <span class="lv-chevron">▾</span>`;
+    card.appendChild(hdr);
+
+    const body = document.createElement('div');
+    body.className = 'level-body';
+    card.appendChild(body);
+    root.appendChild(card);
+
+    lv.exercises.forEach((ex,ei)=>{
+      if(ei>0){ const hr=document.createElement('hr'); hr.className='level-divider'; body.appendChild(hr); }
+      body.appendChild(buildExercise(ex, ei+1));
+    });
+  });
+}
+
+function buildMap(){
+  const inner = document.getElementById('mapInner');
+  inner.innerHTML = '';
+  LEVELS.forEach((lv,li)=>{
+    if(li>0){ const path=document.createElement('div'); path.className='map-path'; path.id='mp-'+lv.num; inner.appendChild(path); }
+    const node=document.createElement('div');
+    node.className='map-node';
+    node.id='mn-'+lv.num;
+    node.textContent=lv.num;
+    node.title=lv.title;
+    node.onclick=()=>{ const card=document.getElementById('lc-'+lv.num); if(card){ card.classList.add('open'); card.scrollIntoView({behavior:'smooth',block:'start'}); }};
+    inner.appendChild(node);
+  });
+  const score = document.createElement('span');
+  score.className='map-score';
+  score.id='mapScore';
+  score.textContent='0 / 0 correct';
+  inner.appendChild(score);
+}
+
+/* ── exercise block ── */
+function buildExercise(ex, num){
+  const TLBL={sp:'Simple Present',spt:'Simple Past',sf:'Simple Future',pc:'Past Continuous',ph:'Present Perfect'};
+  const TTAG={fill:'Fill in the Blank',mcq:'Multiple Choice',rewrite:'Error Correction',order:'Word Order',tf:'True / False',dialogue:'Dialogue'};
+
+  const div=document.createElement('div');
+  div.className='exercise-block';
+  div.id='eb-'+ex.id;
+
+  div.innerHTML=`
+    <div class="ex-eyebrow">
+      <span class="ex-tag tag-${ex.tense}">${TLBL[ex.tense]||ex.tense}</span>
+      <span class="ex-type-tag">${TTAG[ex.type]||ex.type}</span>
+    </div>
+    <div class="ex-title">Exercise ${num} — ${ex.title}</div>
+    <div class="instruction">${ex.instruction}</div>
+    <div class="q-list" id="ql-${ex.id}"></div>
+    <div class="ex-foot">
+      <button class="btn-check" id="bc-${ex.id}" onclick="checkEx('${ex.id}')">Check Answers</button>
+      <button class="btn-reset" onclick="resetEx('${ex.id}')">↺ Reset</button>
+      <span class="ex-res" id="er-${ex.id}"></span>
+    </div>`;
+
+  ST[ex.id]={checked:false,score:0,total:ex.questions.length};
+
+  const ql=div.querySelector('#ql-'+ex.id);
+  ex.questions.forEach((q,qi)=>ql.appendChild(buildQ(ex,q,qi)));
+  return div;
+}
+
+/* ── single question ── */
+function buildQ(ex,q,qi){
+  const item=document.createElement('div');
+  item.className='q-item';
+  item.id=`qi-${ex.id}-${qi}`;
+
+  let inner=`<div class="q-row"><div class="q-num">${qi+1}</div><div class="q-body">`;
+
+  // ── FILL ──
+  if(ex.type==='fill'){
+    const answers=q.a.split(', ');
+    let sent='<div class="q-sentence">';
+    q.s.forEach((part,pi)=>{
+      sent+=esc(part);
+      if(pi<q.s.length-1)
+        sent+=`<input class="blank" type="text" id="bl-${ex.id}-${qi}-${pi}" data-ans="${escA(answers[pi]||'')}" placeholder="…" autocomplete="off" spellcheck="false">`;
+    });
+    sent+='</div>';
+    inner+=sent;
+  }
+  // ── MCQ ── (uses INDEX-based IDs to avoid slug collisions)
+  else if(ex.type==='mcq'){
+    inner+=`<div class="q-sentence">${esc(q.s)}</div><div class="opts">`;
+    q.opts.forEach((o,oi)=>{
+      // ID uses qi+oi index — no slug collision possible
+      inner+=`<button class="opt" id="op-${ex.id}-${qi}-${oi}" data-idx="${oi}" data-val="${escA(o)}"
+        onclick="selOpt('${ex.id}','${qi}','${oi}')" >${esc(o)}</button>`;
+    });
+    inner+='</div>';
+  }
+  // ── REWRITE ──
+  else if(ex.type==='rewrite'){
+    inner+=`<div class="q-sentence" style="color:var(--wrong);font-style:italic">✗ ${esc(q.s)}</div>
+      <textarea class="rw" id="rw-${ex.id}-${qi}" data-ans="${escA(q.a)}" placeholder="Write the corrected sentence here…" rows="2"></textarea>`;
+  }
+  // ── ORDER ──
+  else if(ex.type==='order'){
+    const shuf=shuffle([...q.w]);
+    inner+=`<div class="wo-bank" id="bk-${ex.id}-${qi}">`;
+    shuf.forEach((w,wi)=>{
+      inner+=`<span class="chip" id="cp-${ex.id}-${qi}-${wi}" data-word="${escA(w)}" onclick="chipClick('${ex.id}','${qi}','${wi}')">${esc(w)}</span>`;
+    });
+    inner+=`</div><div class="wo-target" id="wt-${ex.id}-${qi}" data-ans="${escA(q.a)}"></div>`;
+  }
+  // ── TRUE/FALSE ──
+  else if(ex.type==='tf'){
+    inner+=`<div class="q-sentence">${q.s}</div>
+      <div class="tf-row">
+        <button class="tf-btn" id="tf-${ex.id}-${qi}-true"  onclick="selTF('${ex.id}','${qi}','true')">✓ True</button>
+        <button class="tf-btn" id="tf-${ex.id}-${qi}-false" onclick="selTF('${ex.id}','${qi}','false')">✗ False</button>
+      </div>`;
+  }
+  // ── DIALOGUE ──
+  else if(ex.type==='dialogue'){
+    // special handling: some lines are pre-filled (a:"—")
+    const dialogueHtml = buildDialogue(ex,q,qi);
+    inner+=dialogueHtml;
+  }
+
+  inner+=`</div></div><div class="fb" id="fb-${ex.id}-${qi}"></div>`;
+  item.innerHTML=inner;
+  return item;
+}
+
+function buildDialogue(ex,q,qi){
+  let html=`<div class="dialogue"><div class="d-line"><div class="d-speaker">${esc(q.speaker||'?')}</div><div class="d-text">`;
+  if(q.a==='—'){
+    // no blank — pre-filled line
+    html+=`<div class="q-sentence">${esc(q.s.join(''))}</div>`;
+  } else {
+    const answers=q.a.split(', ');
+    let sent='<div class="q-sentence">';
+    q.s.forEach((part,pi)=>{
+      sent+=esc(part);
+      if(pi<q.s.length-1)
+        sent+=`<input class="blank" type="text" id="bl-${ex.id}-${qi}-${pi}" data-ans="${escA(answers[pi]||'')}" placeholder="…" autocomplete="off" spellcheck="false">`;
+    });
+    sent+='</div>';
+    html+=sent;
+  }
+  html+=`</div></div></div>`;
+  return html;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INTERACTION
+══════════════════════════════════════════════════════════════════ */
+function selOpt(exId,qi,oi){
+  if(ST[exId].checked) return;
+  // deselect all in this question
+  const item=document.getElementById(`qi-${exId}-${qi}`);
+  item.querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+  // select clicked
+  const btn=document.getElementById(`op-${exId}-${qi}-${oi}`);
+  if(btn) btn.classList.add('sel');
+}
+
+function selTF(exId,qi,val){
+  if(ST[exId].checked) return;
+  ['true','false'].forEach(v=>{ const b=document.getElementById(`tf-${exId}-${qi}-${v}`); if(b) b.classList.remove('sel'); });
+  const btn=document.getElementById(`tf-${exId}-${qi}-${val}`);
+  if(btn) btn.classList.add('sel');
+}
+
+function chipClick(exId,qi,chipId){
+  if(ST[exId].checked) return;
+  const chip=document.getElementById(`cp-${exId}-${qi}-${chipId}`);
+  const tgt=document.getElementById(`wt-${exId}-${qi}`);
+  if(!chip||!tgt) return;
+  let placed=JSON.parse(tgt.dataset.placed||'[]');
+  if(chip.classList.contains('placed')){
+    placed=placed.filter(p=>p.id!==chipId);
+    chip.classList.remove('placed');
+  } else {
+    placed.push({id:chipId,word:chip.dataset.word});
+    chip.classList.add('placed');
+  }
+  tgt.dataset.placed=JSON.stringify(placed);
+  tgt.innerHTML=placed.map(p=>`<span class="chip placed">${esc(p.word)}</span>`).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CHECK
+══════════════════════════════════════════════════════════════════ */
+function checkEx(exId){
+  const ex=findEx(exId);
+  if(!ex||ST[exId].checked) return;
+  let score=0;
+
+  ex.questions.forEach((q,qi)=>{
+    const item=document.getElementById(`qi-${exId}-${qi}`);
+    const fb=document.getElementById(`fb-${exId}-${qi}`);
+
+    if(ex.type==='fill'||ex.type==='dialogue'){
+      if(q.a==='—'){ return; } // pre-filled line, skip
+      const answers=q.a.split(', ');
+      let allOk=true;
+      answers.forEach((ans,ai)=>{
+        const inp=document.getElementById(`bl-${exId}-${qi}-${ai}`);
+        if(!inp) return;
+        inp.disabled=true;
+        const uv=inp.value.trim().toLowerCase();
+        const cv=ans.trim().toLowerCase();
+        if(uv===cv){ inp.classList.add('b-ok'); }
+        else { inp.classList.add('b-err'); inp.placeholder=ans; allOk=false; }
+      });
+      if(allOk){ score++; item.classList.add('q-correct'); fb.textContent='✓ Correct!'; fb.className='fb show ok'; }
+      else { item.classList.add('q-wrong'); fb.textContent=`✗ Answer: ${q.a}`; fb.className='fb show err'; }
+    }
+
+    else if(ex.type==='mcq'){
+      const sel=item.querySelector('.opt.sel');
+      item.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+      if(sel && sel.dataset.val===q.a){
+        sel.classList.add('o-ok'); score++;
+        item.classList.add('q-correct'); fb.textContent='✓ Correct!'; fb.className='fb show ok';
+      } else {
+        if(sel) sel.classList.add('o-err');
+        item.querySelectorAll('.opt').forEach(b=>{ if(b.dataset.val===q.a) b.classList.add('o-ok'); });
+        item.classList.add('q-wrong'); fb.textContent=`✗ Correct: ${q.a}`; fb.className='fb show err';
+      }
+    }
+
+    else if(ex.type==='rewrite'){
+      const ta=document.getElementById(`rw-${exId}-${qi}`);
+      ta.disabled=true;
+      if(norm(ta.value)===norm(q.a)){
+        ta.classList.add('r-ok'); score++;
+        item.classList.add('q-correct'); fb.textContent='✓ Correct!'; fb.className='fb show ok';
+      } else {
+        ta.classList.add('r-err');
+        item.classList.add('q-wrong'); fb.textContent=`✗ Model answer: ${q.a}`; fb.className='fb show err';
+      }
+    }
+
+    else if(ex.type==='order'){
+      const tgt=document.getElementById(`wt-${exId}-${qi}`);
+      const placed=JSON.parse(tgt.dataset.placed||'[]');
+      const userStr=placed.map(p=>p.word).join(' ');
+      document.querySelectorAll(`#bk-${exId}-${qi} .chip`).forEach(c=>c.classList.add('disabled'));
+      if(norm(userStr)===norm(q.a)){
+        tgt.classList.add('wt-ok');
+        tgt.querySelectorAll('.chip').forEach(c=>c.classList.add('c-ok'));
+        score++; item.classList.add('q-correct'); fb.textContent='✓ Correct!'; fb.className='fb show ok';
+      } else {
+        tgt.classList.add('wt-err');
+        tgt.querySelectorAll('.chip').forEach(c=>c.classList.add('c-err'));
+        item.classList.add('q-wrong'); fb.textContent=`✗ Correct: ${q.a}`; fb.className='fb show err';
+      }
+    }
+
+    else if(ex.type==='tf'){
+      const sel=item.querySelector('.tf-btn.sel');
+      item.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+      const uv=sel?sel.id.split('-').pop():'';
+      if(uv===q.a){
+        if(sel) sel.classList.add('t-ok'); score++;
+        item.classList.add('q-correct'); fb.textContent=`✓ Correct! ${q.explain||''}`; fb.className='fb show ok';
+      } else {
+        if(sel) sel.classList.add('t-err');
+        item.querySelectorAll('.tf-btn').forEach(b=>{ if(b.id.endsWith('-'+q.a)) b.classList.add('t-ok'); });
+        item.classList.add('q-wrong'); fb.textContent=`✗ The answer is ${(q.a||'').toUpperCase()}. ${q.explain||''}`; fb.className='fb show err';
+      }
+    }
+  });
+
+  // adjust total for dialogue with pre-filled lines
+  const realTotal = ex.questions.filter(q=>q.a!=='—').length;
+  ST[exId]={checked:true,score,total:realTotal};
+
+  const pct=realTotal>0?Math.round(score/realTotal*100):100;
+  const res=document.getElementById(`er-${exId}`);
+  res.textContent=`${score}/${realTotal} — ${pct}%`;
+  res.className=`ex-res show ${pct===100?'r-p':pct>=60?'r-g':'r-b'}`;
+  document.getElementById(`bc-${exId}`).disabled=true;
+  updateProgress();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RESET
+══════════════════════════════════════════════════════════════════ */
+function resetEx(exId){
+  const ex=findEx(exId);
+  if(!ex) return;
+  ex.questions.forEach((q,qi)=>{
+    if(q.a==='—') return;
+    const item=document.getElementById(`qi-${exId}-${qi}`);
+    item.classList.remove('q-correct','q-wrong');
+    const fb=document.getElementById(`fb-${exId}-${qi}`);
+    fb.className='fb'; fb.textContent='';
+
+    if(ex.type==='fill'||ex.type==='dialogue'){
+      const answers=q.a.split(', ');
+      answers.forEach((_,ai)=>{
+        const inp=document.getElementById(`bl-${exId}-${qi}-${ai}`);
+        if(inp){inp.disabled=false;inp.value='';inp.className='blank';inp.placeholder='…';}
+      });
+    } else if(ex.type==='mcq'){
+      item.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.className='opt';});
+    } else if(ex.type==='rewrite'){
+      const ta=document.getElementById(`rw-${exId}-${qi}`);
+      if(ta){ta.disabled=false;ta.value='';ta.className='rw';}
+    } else if(ex.type==='order'){
+      const tgt=document.getElementById(`wt-${exId}-${qi}`);
+      tgt.innerHTML=''; tgt.dataset.placed=''; tgt.className='wo-target';
+      document.querySelectorAll(`#bk-${exId}-${qi} .chip`).forEach(c=>c.className='chip');
+    } else if(ex.type==='tf'){
+      item.querySelectorAll('.tf-btn').forEach(b=>{b.disabled=false;b.className='tf-btn';});
+    }
+  });
+  const realTotal=ex.questions.filter(q=>q.a!=='—').length;
+  ST[exId]={checked:false,score:0,total:realTotal};
+  document.getElementById(`er-${exId}`).className='ex-res';
+  document.getElementById(`er-${exId}`).textContent='';
+  document.getElementById(`bc-${exId}`).disabled=false;
+  updateProgress();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════════════════════════════════ */
+function updateProgress(){
+  let tQ=0,tS=0,tC=0;
+  Object.values(ST).forEach(s=>{tQ+=s.total;if(s.checked){tC+=s.total;tS+=s.score;}});
+  document.getElementById('mapScore').textContent=`${tS} / ${tC} correct`;
+
+  // update map nodes & paths
+  LEVELS.forEach(lv=>{
+    let lvS=0,lvT=0,lvDone=0;
+    lv.exercises.forEach(ex=>{
+      const s=ST[ex.id];
+      lvT+=s.total;
+      if(s.checked){lvDone++;lvS+=s.score;}
+    });
+    const node=document.getElementById('mn-'+lv.num);
+    const path=document.getElementById('mp-'+lv.num);
+    if(!node) return;
+    const allDone=lvDone===lv.exercises.length;
+    const pct=lvT>0&&lvDone>0?Math.round(lvS/Math.min(lvT,lvDone*(lvT/lv.exercises.length))*100):0;
+    node.classList.remove('done','partial','active');
+    if(path) path.classList.remove('done');
+    if(allDone && lvS===lvT){ node.classList.add('done'); if(path) path.classList.add('done'); }
+    else if(lvDone>0){ node.classList.add('partial'); }
+
+    // level header status
+    const el=document.getElementById(`lvst-${lv.num}`);
+    if(!el) return;
+    if(lvDone===0){el.textContent='';el.style.color='';}
+    else{
+      const sp=Math.round(lvS/(lvDone*(lvT/lv.exercises.length))*100)||0;
+      el.textContent=`${lvS}/${lvDone*(lvT/lv.exercises.length)|0} (${sp}%)`;
+      el.style.color=sp===100?'var(--correct)':sp>=60?'var(--gold)':'var(--wrong)';
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════════════ */
+function findEx(id){ for(const lv of LEVELS) for(const ex of lv.exercises) if(ex.id===id) return ex; return null; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escA(s){ return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function norm(s){ return String(s).trim().toLowerCase().replace(/[.!?,'"]+$/,'').replace(/\s+/g,' '); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a; }
+
+/* ── INIT ── */
+buildAll();
+updateProgress();
+</script>
+</body>
+</html>
